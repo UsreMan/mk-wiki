@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MK Mobile 2026 — Персональная Энциклопедия</title>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">MK MOBILE 2026<span>Личная вики · модульная</span></div>
+  <nav class="nav-menu">
+    <button class="nav-btn active" onclick="switchTab('prompts', this)">📋 Промты и Шаблоны</button>
+    <button class="nav-btn" onclick="switchTab('roster', this)">👥 Коллекция и Слоты</button>
+    <button class="nav-btn" onclick="switchTab('gear', this)">⚔️ Снаряжение и Карты</button>
+    <button class="nav-btn" onclick="switchTab('talents', this)">🌳 Дерево Талантов</button>
+    <button class="nav-btn" onclick="switchTab('teams', this)">🛡️ Отряды и Синергии</button>
+    <button class="nav-btn" onclick="switchTab('modes', this)">🗼 Режимы и Экономика</button>
+    <button class="nav-btn" onclick="switchTab('guides', this)">📖 Гайды</button>
+    <!-- ▲ НОВАЯ ВКЛАДКА: кнопка сюда + секция в main + script в конце -->
+  </nav>
+
+  <div class="currency-box">
+    <h3>💰 Баланс валют</h3>
+    <div class="curr-row"><label>Души:</label><input type="text" id="cur_souls" oninput="MKW.state.saveCurrency()"></div>
+    <div class="curr-row"><label>Монеты:</label><input type="text" id="cur_coins" oninput="MKW.state.saveCurrency()"></div>
+    <div class="curr-row"><label>Крист. дракона:</label><input type="text" id="cur_dk" oninput="MKW.state.saveCurrency()"></div>
+    <div class="curr-row"><label>Рубины:</label><input type="text" id="cur_rubies" oninput="MKW.state.saveCurrency()"></div>
+    <div class="curr-row"><label>Ключи Крипты:</label><input type="text" id="cur_keys" oninput="MKW.state.saveCurrency()"></div>
+  </div>
+
+  <div class="storage-info" id="storageInfo">Загрузка…</div>
+
+  <div class="save-actions">
+    <button class="btn-primary alt" onclick="MKW.exporter.zip()">📦 Скачать HTML + фото (.zip)</button>
+    <button class="btn-primary" onclick="MKW.exporter.html()">💾 Скачать HTML (без фото)</button>
+    <button class="btn-secondary" onclick="MKW.images.triggerMassImport()">📂 Импорт фото из папки</button>
+    <button class="btn-secondary" onclick="MKW.state.reset()">↺ Сбросить к базовым данным</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="import-banner" id="importBanner">💡 Фото не загружены. Нажмите <b>«📂 Импорт фото из папки»</b> и выберите папку <code>assets/</code>.</div>
+
+  <section id="tab-prompts" class="tab-section active">
+    <h1>Промты для работы с вики</h1>
+    <p class="subtitle">Главный промт собирается автоматически из текущих данных.</p>
+    <div id="promptsContainer"></div>
+  </section>
+
+  <section id="tab-roster" class="tab-section">
+    <h1>Коллекция персонажей</h1>
+    <p class="subtitle">Клик по аватару — загрузка фото. Уровень и слияние меняются прямо здесь.</p>
+    <div class="filter-bar">
+      <input type="text" id="searchChar" placeholder="Поиск..." oninput="MKW.roster && MKW.roster.render()">
+      <select id="filterTier" onchange="MKW.roster && MKW.roster.render()">
+        <option value="all">Все ранги</option>
+        <option value="diamond">Алмазные (4)</option>
+        <option value="gold">Золотые (3)</option>
+        <option value="silver">Серебряные (3)</option>
+        <option value="bronze">Бронзовые (3)</option>
+      </select>
+      <button class="btn-add" onclick="MKW.roster && MKW.roster.toggleAdd()" style="margin-bottom:0;">➕ Добавить персонажа</button>
+    </div>
+    <div class="add-form" id="addCharForm" style="display:none;">
+      <input type="text" id="newCharName" placeholder="Имя" style="flex:2;min-width:160px;">
+      <select id="newCharTier"><option value="diamond">Алмаз</option><option value="gold">Золото</option><option value="silver">Серебро</option><option value="bronze">Бронза</option></select>
+      <input type="number" id="newCharLvl" placeholder="Ур." value="1" min="1" max="60" style="width:70px;">
+      <select id="newCharFus"></select>
+      <button onclick="MKW.roster && MKW.roster.submitNew()">✔</button>
+      <button class="cancel" onclick="MKW.roster && MKW.roster.toggleAdd()">✕</button>
+    </div>
+    <div id="rosterContainer" class="roster-grid"></div>
+  </section>
+
+  <section id="tab-gear" class="tab-section">
+    <h1>Снаряжение, Карты и Камео</h1>
+    <p class="subtitle">Нижний перк открыт ТОЛЬКО на X слиянии. Клик по иконке — загрузка фото.</p>
+    <div class="card"><h2>⚔️ Снаряжение</h2><div id="gearContainer"></div></div>
+    <div class="card"><h2>🎟️ Карты улучшений</h2><div id="cardsContainer"></div></div>
+    <div class="card"><h2>🎭 Камео</h2><div id="cameoContainer"></div></div>
+  </section>
+
+  <section id="tab-talents" class="tab-section">
+    <h1>Дерево Талантов</h1>
+    <div class="grid-3" id="talentsContainer"></div>
+  </section>
+
+  <section id="tab-teams" class="tab-section">
+    <h1>Готовые отряды</h1>
+    <p class="subtitle">Редактируется через гайды.</p>
+  </section>
+
+  <section id="tab-modes" class="tab-section">
+    <h1>Режимы и экономика</h1>
+    <p class="subtitle">Обновляется вручную или через гайды.</p>
+  </section>
+
+  <section id="tab-guides" class="tab-section">
+    <h1>📖 Гайды</h1>
+    <p class="subtitle">Разбор по командам появляется при раскрытии гайда.</p>
+    <div class="filter-bar">
+      <input type="text" id="searchGuide" placeholder="Поиск по гайдам..." oninput="MKW.guides && MKW.guides.render()" style="flex:1;min-width:200px;">
+      <span class="badge b-gold" id="guideCount" style="padding:6px 12px;">0</span>
+      <button class="btn-add" onclick="MKW.guides && MKW.guides.openEditor()" style="margin-bottom:0;">➕ Новый гайд</button>
+      <button class="btn-secondary" onclick="MKW.guides && MKW.guides.testStorage()" style="padding:8px 14px;">🔍 Проверить сохранение</button>
+    </div>
+    <div class="guides-status" id="guidesStatus">Загрузка...</div>
+    <div id="guidesContainer"></div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="guideModal">
+  <div class="modal">
+    <h2 id="guideModalTitle">Новый гайд</h2>
+    <label for="guideTitleInput">Заголовок</label>
+    <input type="text" id="guideTitleInput" placeholder="Например: Как пройти Крипту">
+    <label for="guideBodyInput">Текст гайда</label>
+    <textarea id="guideBodyInput" placeholder="Текст..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="MKW.guides && MKW.guides.closeEditor()">Отмена</button>
+      <button class="btn-primary" onclick="MKW.guides && MKW.guides.save()">💾 Сохранить гайд</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<input type="file" id="hiddenImageInput" accept="image/*" style="display:none">
+<input type="file" id="massImportInput" webkitdirectory directory multiple style="display:none">
+
+<script id="app-data" type="application/json">{"version":"v2026-modular-1","roster":[{"id":"d1","name":"Круга тени Лю Кан","tier":"diamond","lvl":50,"fus":"I"},{"id":"d2","name":"Ужаса Фредди Крюгер","tier":"diamond","lvl":50,"fus":"I"},{"id":"d3","name":"Завоеватель Шао Кан","tier":"diamond","lvl":50,"fus":"0"},{"id":"d4","name":"Ассасин Джейд","tier":"diamond","lvl":45,"fus":"0"},{"id":"d5","name":"Ударной группы Скорпион","tier":"diamond","lvl":50,"fus":"0"},{"id":"d6","name":"Ударной группы Джонни Кейдж","tier":"diamond","lvl":50,"fus":"0"},{"id":"d7","name":"MK11 Джейд","tier":"diamond","lvl":50,"fus":"0"},{"id":"d8","name":"MK11 Скорпион","tier":"diamond","lvl":44,"fus":"0"},{"id":"d9","name":"Injustice 2 Рейден","tier":"diamond","lvl":36,"fus":"0"},{"id":"d10","name":"MK11 Рейден","tier":"diamond","lvl":35,"fus":"0"},{"id":"d11","name":"Черный дракон Кано","tier":"diamond","lvl":18,"fus":"0"},{"id":"g1","name":"Тяж. вооружение Джакс","tier":"gold","lvl":50,"fus":"VI"},{"id":"g2","name":"Хай-тек Джеки Бриггс","tier":"gold","lvl":50,"fus":"IV"},{"id":"g3","name":"Сектор Триборг","tier":"gold","lvl":50,"fus":"III"},{"id":"g4","name":"Смоук Триборг","tier":"gold","lvl":50,"fus":"III"},{"id":"g5","name":"Сайракс Триборг","tier":"gold","lvl":45,"fus":"III"},{"id":"g6","name":"Kombat Cup Соня Блейд","tier":"gold","lvl":45,"fus":"III"},{"id":"g7","name":"Предательница Таня","tier":"gold","lvl":35,"fus":"III"},{"id":"g8","name":"Игрок в кости Шиннок","tier":"gold","lvl":22,"fus":"II"},{"id":"g9","name":"Классич. Милина","tier":"gold","lvl":21,"fus":"II"},{"id":"g10","name":"Саб-Зиро Триборг","tier":"gold","lvl":20,"fus":"II"},{"id":"g11","name":"Темный Рейден","tier":"gold","lvl":50,"fus":"I"},{"id":"g12","name":"Бодзюцу Кун Цзинь","tier":"gold","lvl":31,"fus":"I"},{"id":"g13","name":"Ядовитая Ди'Вора","tier":"gold","lvl":30,"fus":"I"},{"id":"g14","name":"Афтершок Тремор","tier":"gold","lvl":29,"fus":"I"},{"id":"g15","name":"Костюм Джеки Бриггс","tier":"gold","lvl":27,"fus":"I"},{"id":"g16","name":"Вампирша Милина","tier":"gold","lvl":22,"fus":"I"},{"id":"g17","name":"Классич. Кано","tier":"gold","lvl":14,"fus":"I"},{"id":"g18","name":"Пронизывающая Милина","tier":"gold","lvl":13,"fus":"I"},{"id":"g19","name":"Неостановимый Дж. Вурхиз","tier":"gold","lvl":50,"fus":"0"},{"id":"g20","name":"Мастер баланса Кенши","tier":"gold","lvl":49,"fus":"0"},{"id":"g21","name":"Фокус со шляпой Кун Лао","tier":"gold","lvl":36,"fus":"0"},{"id":"g22","name":"Повелитель душ Ермак","tier":"gold","lvl":28,"fus":"0"},{"id":"g23","name":"Бешенство тигра Горо","tier":"gold","lvl":26,"fus":"0"},{"id":"g24","name":"Королева улья Ди'Вора","tier":"gold","lvl":26,"fus":"0"},{"id":"g25","name":"Сирай Рю Такеда","tier":"gold","lvl":21,"fus":"0"},{"id":"g26","name":"Мастер Шаолиня Кун Лао","tier":"gold","lvl":19,"fus":"0"},{"id":"g27","name":"Бог грома Рейден","tier":"gold","lvl":19,"fus":"0"},{"id":"g28","name":"Темный властелин Коталь Кан","tier":"gold","lvl":19,"fus":"0"},{"id":"g29","name":"Мстительный Шиннок","tier":"gold","lvl":13,"fus":"0"},{"id":"g30","name":"Кулак Шаолиня Кун Лао","tier":"gold","lvl":13,"fus":"0"},{"id":"g31","name":"Уничтожение Соня Блейд","tier":"gold","lvl":13,"fus":"0"},{"id":"g32","name":"Старший бог Кенши","tier":"gold","lvl":12,"fus":"0"},{"id":"g33","name":"Kombat Cup Джонни Кейдж","tier":"gold","lvl":9,"fus":"0"},{"id":"g34","name":"Ниндзюцу Скорпион","tier":"gold","lvl":7,"fus":"0"},{"id":"g35","name":"Классич. Ермак","tier":"gold","lvl":4,"fus":"0"},{"id":"g36","name":"Эденийская кровь Китана","tier":"gold","lvl":1,"fus":"0"},{"id":"g37","name":"Бог солнца Коталь Кан","tier":"gold","lvl":1,"fus":"0"},{"id":"s1","name":"Соня Блейд","tier":"silver","lvl":60,"fus":"X"},{"id":"s2","name":"Кенши","tier":"silver","lvl":51,"fus":"X"},{"id":"s3","name":"Кун Цзинь","tier":"silver","lvl":50,"fus":"X"},{"id":"s4","name":"Джонни Кейдж","tier":"silver","lvl":50,"fus":"IX"},{"id":"s5","name":"Ди'Вора","tier":"silver","lvl":39,"fus":"IX"},{"id":"s6","name":"Коталь Кан","tier":"silver","lvl":32,"fus":"IX"},{"id":"s7","name":"Скорпион","tier":"silver","lvl":50,"fus":"VIII"},{"id":"s8","name":"Ермак","tier":"silver","lvl":50,"fus":"VIII"},{"id":"s9","name":"Джеки Бриггс","tier":"silver","lvl":25,"fus":"VIII"},{"id":"s10","name":"Саб-Зиро","tier":"silver","lvl":34,"fus":"VII"},{"id":"s11","name":"Кано","tier":"silver","lvl":32,"fus":"VI"},{"id":"s12","name":"Джакс","tier":"silver","lvl":31,"fus":"VI"},{"id":"s13","name":"Рептилия","tier":"silver","lvl":33,"fus":"V"},{"id":"s14","name":"Кэсси Кейдж","tier":"silver","lvl":24,"fus":"V"},{"id":"s15","name":"Классич. Китана","tier":"silver","lvl":28,"fus":"I"},{"id":"s16","name":"Фермер Джакс","tier":"silver","lvl":27,"fus":"0"},{"id":"b1","name":"Они","tier":"bronze","lvl":43,"fus":"X"},{"id":"b2","name":"Лин Куэй","tier":"bronze","lvl":41,"fus":"VII"},{"id":"b3","name":"Монах","tier":"bronze","lvl":39,"fus":"VII"},{"id":"b4","name":"Сержант","tier":"bronze","lvl":41,"fus":"VI"},{"id":"b5","name":"Ящер","tier":"bronze","lvl":38,"fus":"V"},{"id":"b6","name":"Ош-Текк","tier":"bronze","lvl":36,"fus":"V"},{"id":"b7","name":"Ниндзя-мим Джонни","tier":"bronze","lvl":31,"fus":"V"},{"id":"b8","name":"Сирай Рю","tier":"bronze","lvl":42,"fus":"IV"},{"id":"b9","name":"Солдат","tier":"bronze","lvl":40,"fus":"III"}],"gear":[{"id":"e1","name":"Опустошитель","type":"weapon","rarity":"epic","fus":"II"},{"id":"e2","name":"Молот гнева","type":"weapon","rarity":"epic","fus":"II"},{"id":"e3","name":"Шар на цепи Молоха","type":"weapon","rarity":"epic","fus":"0"},{"id":"e4","name":"Кровавая броня шокана","type":"armor","rarity":"epic","fus":"0"},{"id":"e5","name":"Руководство Каро","type":"accessory","rarity":"epic","fus":"II"},{"id":"r1","name":"Ритуальный нож","type":"weapon","rarity":"rare","fus":"IV"},{"id":"r2","name":"Боевой нож","type":"weapon","rarity":"rare","fus":"III"},{"id":"r3","name":"Клинки Кобу-дзюцу","type":"weapon","rarity":"rare","fus":"III"},{"id":"r4","name":"Кинжал сай","type":"weapon","rarity":"rare","fus":"II"},{"id":"r5","name":"Ледяные кинжалы","type":"weapon","rarity":"rare","fus":"I"},{"id":"r16","name":"Киберброня","type":"armor","rarity":"rare","fus":"V"},{"id":"r17","name":"Перчатка силы","type":"armor","rarity":"rare","fus":"III"},{"id":"u1","name":"Боевой дробовик","type":"weapon","rarity":"uncommon","fus":"X"},{"id":"u5","name":"Драконий щит","type":"armor","rarity":"uncommon","fus":"X"},{"id":"u11","name":"Безмятежный разум","type":"accessory","rarity":"uncommon","fus":"I"},{"id":"c1","name":"Меч","type":"weapon","rarity":"common","fus":"X"},{"id":"c3","name":"Наручи","type":"armor","rarity":"common","fus":"X"}],"cards":[{"id":"cd1","name":"Карта слияния +I (Золото)","count":1},{"id":"cd3","name":"Вознесение Золота","count":2},{"id":"cd4","name":"Новый уровень (все)","count":6},{"id":"cd8","name":"Золото СП1","count":5},{"id":"cd13","name":"Серебро СП1","count":21}],"cameo":[{"id":"k1","name":"Хоумлендер","tier":"diamond","lvl":30,"fus":"0"},{"id":"k2","name":"Классич. Саб-Зиро","tier":"gold","lvl":30,"fus":"0"}],"talents":{"defense":[{"name":"Стойка сокола","desc":"Сопротивление ослаблениям","rank":5,"max":5},{"name":"Пугающее присутствие","desc":"Снижение урона СП","rank":5,"max":5},{"name":"Защита центуриона","desc":"Отражение неблокируемых атак","rank":5,"max":5},{"name":"Призрачная броня","desc":"Шанс избежать урона","rank":5,"max":5},{"name":"Киберпрограмма Лин Куэй","desc":"Стойкость / защита","rank":5,"max":5},{"name":"Призрак","desc":"Бессмертие при смертельном ударе","rank":5,"max":5},{"name":"Учение Шиннока","desc":"Костяной щит после СП","rank":5,"max":5}],"support":[{"name":"Стойка всадника","desc":"Ускоренный набор силы в запасе","rank":5,"max":5}],"attack":[]},"currency":{"souls":"5186","coins":"1,04 млн.","dk":"186","rubies":"2075","keys":"1+"},"guides":[{"id":"guide_crypt_001","title":"Как пройти Крипту сейчас: какая сложность и тактика (2026)","createdAt":"2026-12-12","updatedAt":"2026-12-12","body":"Для твоей текущей коллекции и защитной ветки талантов оптимально фармить Сложную (Hard) сложность Крипты, где ты сможешь стабильно зачищать карту на Автобое без траты камней воскрешения.\n\n1. Как устроена Крипта и какую сложность выбрать\n\n• Входы и валюта. Каждый день даются 2 бесплатные попытки входа, а дополнительные забеги требуют Ключи Крипты (у тебя есть 1+ ключ, тратить его стоит только под хорошие награды недели).\n• Сложности. В игре есть 4 уровня сложности: Обычная (Normal), Сложная (Hard), Старшая (Elder) и Хаотическая (Khaotic).\n• Выбор под твой аккаунт. На Обычной сложности мало Сердец, а Старшая и Хаотическая требуют высоких слияний алмазных карт и пробивания блока. С твоими 65 очками в Защите (Призрак 5/5 и Учение Шиннока 5/5) и золотыми бойцами III–VI слияния Сложная (Hard) сложность — лучший выбор.\n• Бонусные персонажи. Перед стартом смотри на еженедельных бонусных бойцов — если кто-то из них есть в твоей коллекции на хорошем уровне, ставь его в отряд ради множителя Сердец.\n• Сброс сезона. Сезон Крипты обновляется каждую среду. Все непотраченные Сердца в конце недели сгорают и конвертируются в Ключи (5 000 Сердец = 1 Ключ).\n\n2. Готовые отряды из твоей коллекции под Крипту (Hard)\n\nЗабег №1: Спецназ (максимальная выживаемость на Автобое)\n1. Тяжёлое вооружение Джакс Бриггс (50 ур., VI сл., 3 слота):\n   • Оружие: Кинжал сай (II сл.) — бонус к здоровью и заряду силы.\n   • Броня: Снаряжение Внешнего мира (X сл.) — максимум здоровья и стойкость.\n   • Аксессуар: Связанный демон (II сл.) — вампиризм на спецприёмах.\n2. Хай-тек Джеки Бриггс (50 ур., IV сл., 3 слота):\n   • Оружие: Боевой дробовик (X сл.) — бонус к критам и урону.\n   • Броня: Кибер-рука (I сл.) — здоровье и уклонение.\n   • Аксессуар: Дух дракона (X сл.) — заряд силы и лечение.\n3. Kombat Cup Соня Блейд (45 ур., III сл., 3 слота):\n   • Оружие: Катана (X сл.) — пробивание блока и криты.\n   • Броня: Маска гладиатора (X сл.) — здоровье и сопротивление.\n   • Аксессуар: Эликсир души (X сл.) — экономия энергии на СП1.\n• Камео: Классический Саб-Зиро (Золото, 30 ур., 0 сл.).\n\nЗабег №2: Триборги (быстрая зачистка через поджог и истощение)\n1. Сектор (LK-9T9) (50 ур., III сл., 3 слота):\n   • Оружие: Опустошитель (II сл.) — работает на 1-й позиции, крадёт силу.\n   • Броня: Киберброня (V сл.) — огромный прирост здоровья для Триборга.\n   • Аксессуар: Бледная татуировка (I сл.) — лечение при использовании СП.\n2. Смоук (LK-7T2) (50 ур., III сл., 3 слота):\n   • Оружие: Клинки Кобу-дзюцу (III сл.) — пробивание блока.\n   • Броня: Тактический жилет (III сл.) — здоровье.\n   • Аксессуар: Камни стихий (X сл.) — заряд силы и сопротивление эффектам.\n3. Сайракс (LK-4D4) (45 ур., III сл., 3 слота):\n   • Оружие: Боевой нож (III сл.) — криты.\n   • Броня: Перчатка силы (III сл.) — здоровье и лечение.\n   • Аксессуар: Амулет Шиннока (I сл.) — шанс лечения и блок-брейк.\n• Камео: Хоумлендер (Алмаз, 30 ур., 0 сл.).\n\n3. Пошаговая тактика прохождения карты\n\n1. Зачищай все бои и сундуки на этаже. Не беги сразу к боссу — главные Сердца, расходники и Кристаллы дракона падают с обычных боёв.\n2. Держи запас монет (от 50–100 тыс.). Открытие сундуков и надгробий стоит монет, но с твоими 1,04 млн монет это не проблема.\n3. Используй камни здоровья заранее. Если у бойца после боя осталось меньше половины здоровья — сразу примени синий камень.\n4. Босса этажа бей вручную. Отключай Автобой на финальном боссе.\n5. Что покупать в Магазине Крипты: профильное снаряжение недели, затем алмазные карты, остаток Сердец — в Сундуки с хламом ради Кристаллов дракона."}]}</script>
+
+<script src="js/data/constants.js"></script>
+<script src="js/data/seed.js"></script>
+<script src="js/core/db.js"></script>
+<script src="js/core/utils.js"></script>
+<script src="js/core/images.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/features/roster.js"></script>
+<script src="js/features/gear.js"></script>
+<script src="js/features/cards.js"></script>
+<script src="js/features/cameo.js"></script>
+<script src="js/features/talents.js"></script>
+<script src="js/features/guides.js"></script>
+<script src="js/features/guide-parser.js"></script>
+<script src="js/features/prompts.js"></script>
+<script src="js/export/html.js"></script>
+<script src="js/export/zip.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

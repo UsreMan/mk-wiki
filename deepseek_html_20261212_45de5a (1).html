@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Загрузчик карточек MK Mobile</title>
+<style>
+  body { background: #0d0f14; color: #e6e8f0; font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+  button { background: #e5a93b; color: #000; border: none; padding: 10px 20px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  #log { background: #161922; border: 1px solid #272c3a; padding: 15px; border-radius: 8px; height: 400px; overflow-y: auto; font-family: monospace; font-size: 14px; margin-top: 20px; }
+  .ok { color: #22c55e; } .err { color: #ef4444; } .info { color: #38bdf8; } .warn { color: #e5a93b; }
+</style>
+</head>
+<body>
+  <h2>Загрузчик игровых карточек MK Mobile</h2>
+  <p>Скрипт сканирует Fandom, ищет именно файлы карточек (с тегами card, kard) и собирает ZIP-архив для папки `assets/`.</p>
+  <button id="startBtn">Скачать карточки</button>
+  <div id="log">Ожидание запуска...</div>
+
+<script>
+const ROSTER = [
+  { id: "d1", query: "Circle of Shadow Liu Kang", type: "char" }, { id: "d2", query: "Nightmare Freddy Krueger", type: "char" },
+  { id: "d3", query: "Konqueror Shao Kahn", type: "char" }, { id: "d4", query: "Assassin Jade", type: "char" },
+  { id: "d5", query: "Strike Force Scorpion", type: "char" }, { id: "d6", query: "Strike Force Johnny Cage", type: "char" },
+  { id: "d7", query: "MK11 Jade", type: "char" }, { id: "d8", query: "MK11 Scorpion", type: "char" },
+  { id: "d9", query: "Injustice 2 Raiden", type: "char" }, { id: "d10", query: "MK11 Raiden", type: "char" },
+  { id: "d11", query: "Black Dragon Kano", type: "char" }, { id: "g1", query: "Heavy Weapons Jax Briggs", type: "char" },
+  { id: "g2", query: "High Tech Jacqui Briggs", type: "char" }, { id: "g3", query: "Triborg Sektor", type: "char" },
+  { id: "g4", query: "Triborg Smoke", type: "char" }, { id: "g5", query: "Triborg Cyrax", type: "char" },
+  { id: "g6", query: "Kombat Cup Sonya Blade", type: "char" }, { id: "g7", query: "Treacherous Tanya", type: "char" },
+  { id: "g8", query: "Bone Shaper Shinnok", type: "char" }, { id: "g9", query: "Klassic Mileena", type: "char" },
+  { id: "g10", query: "Triborg Sub-Zero", type: "char" }, { id: "g11", query: "Dark Raiden", type: "char" },
+  { id: "g12", query: "Bojutsu Kung Jin", type: "char" }, { id: "g13", query: "Venomous D'Vorah", type: "char" },
+  { id: "g14", query: "Aftershock Tremor", type: "char" }, { id: "g15", query: "Jacqui Briggs", type: "char" },
+  { id: "g16", query: "Vampiress Mileena", type: "char" }, { id: "g17", query: "Klassic Kano", type: "char" },
+  { id: "g18", query: "Piercing Mileena", type: "char" }, { id: "g19", query: "Unstoppable Jason Voorhees", type: "char" },
+  { id: "g20", query: "Master of Souls Ermac", type: "char" }, { id: "g21", query: "Hat Trick Kung Lao", type: "char" },
+  { id: "g22", query: "Master of Souls Ermac", type: "char" }, { id: "g23", query: "Tigrar Fury Goro", type: "char" },
+  { id: "g24", query: "Swarm Queen D'Vorah", type: "char" }, { id: "g25", query: "Shirai Ryu Takeda", type: "char" },
+  { id: "g26", query: "Shaolin Kung Lao", type: "char" }, { id: "g27", query: "Thunder God Raiden", type: "char" },
+  { id: "g28", query: "Dark Lord Kotal Kahn", type: "char" }, { id: "g29", query: "Vengeful Shinnok", type: "char" },
+  { id: "g30", query: "Shaolin Fist Kung Lao", type: "char" }, { id: "g31", query: "Demolition Sonya Blade", type: "char" },
+  { id: "g32", query: "Elder God Kenshi", type: "char" }, { id: "g33", query: "Kombat Cup Johnny Cage", type: "char" },
+  { id: "g34", query: "Ninjutsu Scorpion", type: "char" }, { id: "g35", query: "Klassic Ermac", type: "char" },
+  { id: "g36", query: "Edenian Blood Kitana", type: "char" }, { id: "g37", query: "Sun God Kotal Kahn", type: "char" },
+  { id: "s1", query: "Sonya Blade", type: "char" }, { id: "s2", query: "Kenshi", type: "char" }, { id: "s3", query: "Kung Jin", type: "char" },
+  { id: "s4", query: "Johnny Cage", type: "char" }, { id: "s5", query: "D'Vorah", type: "char" }, { id: "s6", query: "Kotal Kahn", type: "char" },
+  { id: "s7", query: "Scorpion", type: "char" }, { id: "s8", query: "Ermac", type: "char" }, { id: "s9", query: "Jacqui Briggs", type: "char" },
+  { id: "s10", query: "Sub-Zero", type: "char" }, { id: "s11", query: "Kano", type: "char" }, { id: "s12", query: "Jax Briggs", type: "char" },
+  { id: "s13", query: "Reptile", type: "char" }, { id: "s14", query: "Cassie Cage", type: "char" }, { id: "s15", query: "Kitana", type: "char" },
+  { id: "s16", query: "Farmer Jax Briggs", type: "char" }, { id: "b1", query: "Oni", type: "char" }, { id: "b2", query: "Lin Kuei", type: "char" },
+  { id: "b3", query: "Monk", type: "char" }, { id: "b4", query: "Sergeant", type: "char" }, { id: "b5", query: "Lizard", type: "char" },
+  { id: "b6", query: "Osh-Tekk", type: "char" }, { id: "b7", query: "Mime Johnny Cage", type: "char" }, { id: "b8", query: "Shirai Ryu", type: "char" },
+  { id: "b9", query: "Soldier", type: "char" },
+  // Экипировка
+  { id: "e1", query: "Wrecker", type: "equip" }, { id: "e2", query: "Hammer of Wrath", type: "equip" },
+  { id: "e3", query: "Moloch's Ball and Chain", type: "equip" }, { id: "e4", query: "Shokan Blood Armor", type: "equip" },
+  { id: "e5", query: "Karo's Guidance", type: "equip" }, { id: "r1", query: "Ritualistic Dagger", type: "equip" },
+  { id: "r2", query: "Combat Knife", type: "equip" }, { id: "r3", query: "Kobu Jutsu Blades", type: "equip" },
+  { id: "r4", query: "Sai", type: "equip" }, { id: "r5", query: "Ice Daggers", type: "equip" },
+  { id: "r16", query: "Cyber Armor", type: "equip" }, { id: "r17", query: "Power Glove", type: "equip" }
+];
+
+const logEl = document.getElementById('log');
+function log(msg, cls = '') {
+  const div = document.createElement('div'); div.className = cls; div.textContent = msg;
+  logEl.appendChild(div); logEl.scrollTop = logEl.scrollHeight;
+}
+
+async function getImageUrl(query, type) {
+  // 1. Ищем страницу на вики
+  const searchUrl = `https://mortalkombat.fandom.com/api.php?action=query&list=search&srsearch=${encodeURIComponent(query + ' Mortal Kombat Mobile')}&srlimit=1&format=json&origin=*`;
+  const searchRes = await fetch(searchUrl); const searchData = await searchRes.json();
+  if (!searchData.query || !searchData.query.search.length) return null;
+  const pageTitle = searchData.query.search[0].title;
+
+  // 2. Получаем список всех картинок на этой странице
+  const parseUrl = `https://mortalkombat.fandom.com/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=images&format=json&origin=*`;
+  const parseRes = await fetch(parseUrl); const parseData = await parseRes.json();
+  if (!parseData.parse || !parseData.parse.images) return null;
+  const images = parseData.parse.images;
+
+  // 3. Фильтруем картинки. Ищем карточки (card/kard), иначе берём первую попавшуюся
+  let targetFile = null;
+  const keywords = ['card', 'kard', 'portrait', 'mobile'];
+  for (const img of images) {
+    const low = img.toLowerCase();
+    if (keywords.some(k => low.includes(k)) && !low.includes('icon') && !low.includes('button')) {
+      targetFile = img;
+      break;
+    }
+  }
+  // Если не нашли карточку по ключевым словам, берём просто первую
+  if (!targetFile && images.length > 0) targetFile = images[0];
+  if (!targetFile) return null;
+
+  // 4. Получаем прямую ссылку на файл
+  const imgInfoUrl = `https://mortalkombat.fandom.com/api.php?action=query&titles=File:${encodeURIComponent(targetFile)}&prop=imageinfo&iiprop=url&format=json&origin=*`;
+  const imgRes = await fetch(imgInfoUrl); const imgData = await imgRes.json();
+  const pages = imgData.query.pages; const pageId = Object.keys(pages)[0];
+  
+  if (pages[pageId].imageinfo && pages[pageId].imageinfo[0]) {
+    return pages[pageId].imageinfo[0].url;
+  }
+  return null;
+}
+
+function compressImage(blob, maxW = 120, maxH = 160, q = 0.72) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); let w = img.width, h = img.height;
+      if (w > maxW || h > maxH) { const r = Math.min(maxW/w, maxH/h); w = Math.round(w*r); h = Math.round(h*r); }
+      c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+      c.toBlob(b => b ? resolve(b) : reject('canvas err'), 'image/jpeg', q);
+    };
+    img.onerror = () => reject('img err'); img.src = URL.createObjectURL(blob);
+  });
+}
+
+// CRC32 и сборка ZIP
+function crc32(buf) {
+  if (!crc32.t) { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c >>> 0; } crc32.t = t; }
+  let crc = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) crc = crc32.t[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  const now = new Date(); const dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF; const dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  for (const f of files) {
+    const nb = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new Uint8Array(30 + nb.length), dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true); dv.setUint16(10, dt, true); dv.setUint16(12, dd, true); dv.setUint32(14, crc, true); dv.setUint32(18, size, true); dv.setUint32(22, size, true); dv.setUint16(26, nb.length, true); dv.setUint16(28, 0, true); lh.set(nb, 30);
+    parts.push(lh, f.data);
+    const cd = new Uint8Array(46 + nb.length), cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, dt, true); cv.setUint16(14, dd, true); cv.setUint32(16, crc, true); cv.setUint32(20, size, true); cv.setUint32(24, size, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); cd.set(nb, 46); central.push(cd); offset += lh.length + size;
+  }
+  let cs = 0; for (const c of central) cs += c.length;
+  const e = new Uint8Array(22), ev = new DataView(e.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cs, true); ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e], { type: 'application/zip' });
+}
+
+document.getElementById('startBtn').addEventListener('click', async (e) => {
+  e.target.disabled = true; logEl.innerHTML = '';
+  const files = []; const manifest = { version: "v" + Date.now(), characters: [], equipment: [], cameo: [] }; let success = 0;
+  
+  for (let i = 0; i < ROSTER.length; i++) {
+    const item = ROSTER[i];
+    log(`[${i+1}/${ROSTER.length}] Ищу: ${item.query}...`, 'info');
+    try {
+      const imgUrl = await getImageUrl(item.query, item.type);
+      if (!imgUrl) { log(`  ❌ Не найдено (пропуск)`, 'err'); continue; }
+      
+      const res = await fetch(imgUrl); 
+      if (!res.ok) { log(`  ❌ Ошибка загрузки файла`, 'err'); continue; }
+      
+      const blob = await res.blob(); 
+      const compressed = await compressImage(blob); 
+      const buf = new Uint8Array(await compressed.arrayBuffer());
+      
+      const folder = item.type === 'char' ? 'characters' : 'equipment';
+      files.push({ name: `assets/${folder}/${item.id}.jpg`, data: buf }); 
+      if (item.type === 'char') manifest.characters.push(item.id);
+      else manifest.equipment.push(item.id);
+      
+      log(`  ✅ Сохранено (${(buf.length/1024).toFixed(1)} КБ)`, 'ok'); 
+      success++;
+      // Пауза, чтобы Fandom не забанил по IP
+      await new Promise(r => setTimeout(r, 400));
+    } catch (err) { log(`  ❌ Ошибка: ${err}`, 'err'); }
+  }
+  
+  files.push({ name: 'assets/manifest.json', data: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) });
+  log(`\nГотово! Скачано ${success}/${ROSTER.length} картинок. Собираю ZIP...`, 'info');
+  const zip = makeZip(files); const a = document.createElement('a');
+  a.href = URL.createObjectURL(zip); a.download = 'assets.zip'; a.click();
+  log(`ZIP скачан! Распакуйте его в папку mk-wiki/ (с заменой).`, 'ok');
+});
+</script>
+</body>
+</html>

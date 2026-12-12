@@ -1,0 +1,6 @@
+assets/_source/
+*.bak
+*.tmp
+Thumbs.db
+.DS_Store
+*.ps1
