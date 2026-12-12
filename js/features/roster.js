@@ -17,7 +17,7 @@
         const card = document.createElement('div');
         card.className = 'char-card';
         card.innerHTML = `
-          <div class="avatar-slot" title="Загрузить фото" onclick="MKW.images.triggerUpload('${ch.id}')">
+          <div class="avatar-slot" title="${M.utils.esc(ch.name)}">
             <img data-img-id="${ch.id}" data-folder="characters" src="${imgUrl}" alt="">
           </div>
           <div class="char-info">
