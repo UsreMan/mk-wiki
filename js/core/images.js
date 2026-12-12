@@ -21,8 +21,12 @@
     return `assets/${folder}/${fileName}`;
   }
 
-  // Алиас для совместимости со старым кодом
   function getCachedUrl(id, folder) { return getUrl(id, folder); }
+
+  function getOnError(id, folder) {
+    const ph = makePlaceholder(id, folder);
+    return `this.onerror=null; this.src='${ph.replace(/'/g, "\\'")}'`;
+  }
 
   function makePlaceholder(id, folder) {
     let letter = '?', color = '#64748b';
@@ -71,6 +75,20 @@
   }
 
   function triggerUpload(id) { activeId = id; document.getElementById('hiddenImageInput').click(); }
+  function triggerMassImport() { document.getElementById('massImportInput').click(); }
+  async function doMassImport(files) { alert('Массовый импорт отключен, так как все файлы уже на месте'); }
+
+  function updateStorageInfo() {
+    const el = document.getElementById('storageInfo');
+    if (el) el.textContent = `📷 Свои фото: ${userCache.size} · 📖 Гайдов: ${M.state.guidesData.length}`;
+    const b = document.getElementById('importBanner');
+    if (b) b.classList.toggle('show', false);
+  }
+
+  // Заглушка, которую вызывают другие модули
+  function hydrate() {
+    // Так как мы используем прямые пути к файлам, гидратация не требуется
+  }
 
   const hi = document.getElementById('hiddenImageInput');
   if (hi) hi.addEventListener('change', async function (e) {
@@ -81,5 +99,9 @@
     e.target.value = ''; activeId = null;
   });
 
-  M.images = { userCache, getUrl, getCachedUrl, makePlaceholder, setImage, triggerUpload };
+  M.images = { 
+    userCache, getUrl, getCachedUrl, getOnError, makePlaceholder, 
+    setImage, triggerUpload, triggerMassImport, doMassImport, 
+    updateStorageInfo, hydrate, compressImage
+  };
 })();
