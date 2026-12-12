@@ -11,7 +11,7 @@
       row.className = 'gear-row';
       row.innerHTML = `
         <div class="gear-avatar-slot" onclick="MKW.images.triggerUpload('${k.id}')">
-          <img data-img-id="${k.id}" data-folder="cameo" src="${M.images.getCachedUrl(k.id,'cameo')}" alt="">
+          <img data-img-id="${k.id}" data-folder="cameo" src="assets/cameo/${k.img || (k.id + '.png')}" alt="">
         </div>
         <span class="gear-name">${M.utils.esc(k.name)}</span>
         <span class="badge ${C.TIER_CLASS[k.tier]}">${C.TIER_LABEL[k.tier]}</span>

@@ -4,7 +4,7 @@
   const state = {
     rosterData: [], gearData: [], cardsData: [], cameoData: [],
     talentsData: { defense: [], support: [], attack: [] },
-    currData: {}, guidesData: [], _lastIdbGuidesError: null
+    currData: {}, guidesData: [], materialsData: [], _lastIdbGuidesError: null
   };
   async function seedIfEmpty() {
     const APP = JSON.parse(document.getElementById('app-data').textContent);
@@ -49,6 +49,7 @@
       state.talentsData = meta.value.talents || { defense: [], support: [], attack: [] };
       state.cardsData = meta.value.cards || [];
       state.cameoData = meta.value.cameo || [];
+      state.materialsData = meta.value.materials || [];
     }
     state.rosterData = await M.db.getAll('roster');
     state.gearData = await M.db.getAll('gear');

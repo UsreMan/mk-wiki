@@ -18,6 +18,7 @@
     if (M.gear && M.gear.render) M.gear.render();
     if (M.cards && M.cards.render) M.cards.render();
     if (M.cameo && M.cameo.render) M.cameo.render();
+    if (M.materials && M.materials.render) M.materials.render();
     if (M.talents && M.talents.render) M.talents.render();
     if (M.guides && M.guides.render) M.guides.render();
     if (M.prompts && M.prompts.syncMainPrompt) M.prompts.syncMainPrompt();
