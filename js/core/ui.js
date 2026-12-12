@@ -6,7 +6,7 @@
     const t = document.getElementById('tab-' + id);
     if (t) t.classList.add('active');
     if (btn) btn.classList.add('active');
-    const fm = { roster:'roster', gear:'gear', talents:'talents', guides:'guides', prompts:'prompts' };
+    const fm = { roster:'roster', gear:'gear', talents:'talents', guides:'guides', imagemap:'imagemap', prompts:'prompts' };
     if (fm[id] && M[fm[id]]) {
       const fn = id === 'prompts' ? 'syncMainPrompt' : 'render';
       if (M[fm[id]][fn]) try { M[fm[id]][fn](); } catch (e) { console.warn('[switchTab]', e); }
