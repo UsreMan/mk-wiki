@@ -73,7 +73,7 @@
       }
       const km = line.match(/^[•\-*]?\s*Камео\s*:\s*(.+?)(?:\s*\(([^)]+)\))?\.?\s*$/i);
       if (km && currentTeam) { currentTeam.cameo = { name: km[1].trim(), details: km[2] || '' }; continue; }
-      const gm = line.match(/^[•\-*]\s*(Оружие|Броня|Аксессуар|Weapon|Armor|Accessory)\s*:\s*(.+?)(?:\s*\(([^)]+)\))?(?:\s*[—\-–]\s*(.+))?$/i);
+      const gm = line.match(/^[•\-*]\s*(Оружие|Броня|Аксессуар|4-й слот|Weapon|Armor|Accessory)\s*:\s*(.+?)(?:\s*\(([^)]+)\))?(?:\s*[—\-–]\s*(.+))?$/i);
       if (gm && currentChar) {
         const t = gm[1].toLowerCase();
         const type = (t.includes('оруж') || t === 'weapon') ? 'weapon'
