@@ -55,11 +55,21 @@
   }
 
   async function getUrl(id, folder) {
-    const s = getCachedUrl(id, folder);
-    if (s.startsWith('data:image/svg')) {
-      const r = await fetchAsset(id, folder);
-      if (r) return r;
+    if (userCache.has(id)) return userCache.get(id).url;
+    
+    let fileName = id + '.png'; // Запасной вариант (по ID)
+    
+    if (M.state) {
+      if (folder === 'characters') {
+        const ch = M.state.rosterData.find(c => c.id === id);
+        if (ch && ch.img) fileName = ch.img;
+      } else if (folder === 'equipment') {
+        const g = M.state.gearData.find(x => x.id === id);
+        if (g && g.img) fileName = g.img;
+      }
     }
+    return `assets/${folder}/${fileName}`;
+  }
     return s;
   }
 
