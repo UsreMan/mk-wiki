@@ -150,3 +150,66 @@ ul.clean-list li{margin-bottom:6px}
 .modal input[type=text]:focus,.modal textarea:focus{outline:none;border-color:var(--accent-gold)}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 @media (max-width:860px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:static}}
+/* ─── MOBILE UI (PWA) ─── */
+.mobile-header {
+  display: none;
+  background: var(--bg-sidebar);
+  padding: 15px 20px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.mobile-menu-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent-gold);
+  font-size: 1.8rem;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  body { flex-direction: column; }
+  .mobile-header { display: flex; }
+  
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: 280px;
+    height: 100vh;
+    z-index: 1000;
+    transition: left 0.3s ease;
+    box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+    padding-top: 20px;
+  }
+  .sidebar.open { left: 0; }
+  
+  .sidebar.open::after {
+    content: '';
+    position: fixed;
+    top: 0; right: -100vw; bottom: 0; left: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: -1;
+  }
+
+  .main { padding: 15px; width: 100%; }
+  
+  .char-card { flex-direction: column; text-align: center; padding: 15px 10px; }
+  .avatar-slot { width: 100%; height: auto; aspect-ratio: 3/4; margin-bottom: 10px; }
+  .char-controls { justify-content: center; flex-wrap: wrap; }
+  .char-controls input, .char-controls select { padding: 8px; font-size: 1rem; width: 60px; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-bar input, .filter-bar select { width: 100%; font-size: 1rem; padding: 12px; }
+  
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  
+  .roster-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .char-name { white-space: normal; font-size: 0.85rem; line-height: 1.2; height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  
+  .nav-btn { padding: 15px; font-size: 1.1rem; }
+  .curr-row input { width: 150px; font-size: 1rem; padding: 8px; }
+  .btn-primary, .btn-secondary { padding: 15px; font-size: 1rem; }
+}

@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MK Mobile 2026 — Персональная Энциклопедия</title>
 <link rel="stylesheet" href="css/main.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d0f14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 
+<div class="mobile-header">
+  <div class="brand">MK MOBILE 2026</div>
+  <button class="mobile-menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open'); this.classList.toggle('open');">☰</button>
+</div>
 <aside class="sidebar">
   <div class="brand">MK MOBILE 2026<span>Личная вики · модульная</span></div>
   <nav class="nav-menu">
@@ -149,5 +156,12 @@
 <script src="js/export/html.js"></script>
 <script src="js/export/zip.js"></script>
 <script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW failed:', err));
+    });
+  }
+</script>
 </body>
 </html>
