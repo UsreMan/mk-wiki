@@ -13,7 +13,7 @@
       .forEach(ch => {
         const badgeClass = C.TIER_CLASS[ch.tier] || 'b-gold';
         const slots = C.TIER_SLOTS[ch.tier] || 3;
-        const imgUrl = M.images.getCachedUrl(ch.id, 'characters');
+        const imgUrl = `assets/characters/${ch.img || (ch.id + '.png')}`;
         const card = document.createElement('div');
         card.className = 'char-card';
         card.innerHTML = `
