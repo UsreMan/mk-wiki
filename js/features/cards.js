@@ -9,7 +9,10 @@
       const row = document.createElement('div');
       row.className = 'card-row';
       row.innerHTML = `
-        <div style="width:40px;height:40px;flex-shrink:0;border-radius:4px;overflow:hidden;background:var(--bg-card);"><img src="assets/upgrades/${cd.img || (cd.id + '.png')}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'"></div><span class="card-name">${M.utils.esc(cd.name)}</span>
+        <div style="width:40px;height:40px;flex-shrink:0;border-radius:4px;overflow:hidden;background:var(--bg-card);">
+          <img src="assets/upgrades/${cd.img || ''}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
+        </div>
+        <span class="card-name">${M.utils.esc(cd.name)}</span>
         <button class="qty-btn" onclick="MKW.cards.change('${cd.id}', -1)">−</button>
         <span class="card-count">${cd.count}</span>
         <button class="qty-btn" onclick="MKW.cards.change('${cd.id}', 1)">+</button>
